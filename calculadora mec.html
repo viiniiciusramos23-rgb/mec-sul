@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEC SUL - Calculadora</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Roboto,Arial;}
+body{background:#0f172a;color:white;padding:20px;}
+.container{max-width:1100px;margin:auto;}
+
+.banner {
+    height: 200px;
+    background-image: url('https://cdn.discordapp.com/attachments/1479996148960989369/1483943834604802078/content.png');
+    background-size: cover;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+flex-wrap:wrap;
+}
+
+.total{font-size:30px;font-weight:bold;color:#38bdf8;}
+
+button{border:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:bold;}
+.copy{background:#2563eb;color:white;}
+.reset{background:#ef4444;color:white;}
+
+.toggle{
+display:flex;
+align-items:center;
+gap:6px;
+background:#334155;
+padding:8px;
+border-radius:8px;
+}
+
+.categoria{background:#1e293b;padding:15px;border-radius:10px;margin-bottom:20px;}
+
+.item{display:flex;justify-content:space-between;margin-bottom:10px;}
+
+.valor{color:#38bdf8;}
+
+.qtd{display:flex;gap:5px;}
+.qtd button{width:30px;height:30px;background:#334155;color:white;}
+.qtd input{width:50px;text-align:center;background:#0f172a;color:white;border:none;}
+
+.input-tunagem{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:none;
+background:#0f172a;
+color:white;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="banner"></div>
+
+<h1>🔧 MEC SUL</h1>
+
+<div style="background:#1e293b;padding:15px;border-radius:10px;margin:15px 0;">
+⚠️ Modificações possuem acréscimo de <b>+20%</b>
+</div>
+
+<div class="top">
+<div>
+<div>Total</div>
+<div class="total">R$ <span id="total">0</span></div>
+</div>
+
+<div>
+<label class="toggle">
+<input type="checkbox" id="parceriaToggle"> Parceria
+</label>
+
+<button class="copy" onclick="copiar()">Copiar</button>
+<button class="reset" onclick="resetar()">Reset</button>
+</div>
+</div>
+
+<!-- ITENS -->
+<div class="categoria">
+<h2>Mecânica</h2>
+
+<div class="item" data-valor="800">
+<div>Kit reparo</div>
+<div class="valor">R$ 800</div>
+<div class="qtd">
+<button onclick="this.nextElementSibling.value--; calcular()">-</button>
+<input type="number" value="0" min="0" oninput="calcular()">
+<button onclick="this.previousElementSibling.value++; calcular()">+</button>
+</div>
+</div>
+
+<div class="item" data-valor="600">
+<div>Pneu</div>
+<div class="valor">R$ 600</div>
+<div class="qtd">
+<button onclick="this.nextElementSibling.value--; calcular()">-</button>
+<input type="number" value="0" min="0" oninput="calcular()">
+<button onclick="this.previousElementSibling.value++; calcular()">+</button>
+</div>
+</div>
+
+<div class="item" data-valor="1000">
+<div>Chave inglesa</div>
+<div class="valor">R$ 1.000</div>
+<div class="qtd">
+<button onclick="this.nextElementSibling.value--; calcular()">-</button>
+<input type="number" value="0" min="0" oninput="calcular()">
+<button onclick="this.previousElementSibling.value++; calcular()">+</button>
+</div>
+</div>
+
+</div>
+
+<!-- TUNAGEM -->
+<div class="categoria">
+<h2>Valor da Tunagem</h2>
+<input type="number" id="tunagem" class="input-tunagem" placeholder="Ex: 32000" oninput="calcular()">
+</div>
+
+</div>
+
+<script>
+
+const DESCONTO_PARCEIRO = 10
+const TAXA_MODIFICACAO = 20
+
+function calcular(){
+let total=0
+
+document.querySelectorAll(".item").forEach(item=>{
+const valor = Number(item.dataset.valor)
+const qtd = Number(item.querySelector("input").value)
+if(qtd > 0){
+total += valor*qtd
+}
+})
+
+// TUNAGEM
+let tunagem = Number(document.getElementById("tunagem").value)
+if(tunagem > 0){
+total += tunagem
+}
+
+// +20%
+if(total > 0){
+total += total*(TAXA_MODIFICACAO/100)
+}
+
+// desconto parceria
+if(document.getElementById("parceriaToggle").checked){
+total -= total*(DESCONTO_PARCEIRO/100)
+}
+
+document.getElementById("total").innerText = total.toLocaleString("pt-BR")
+}
+
+function copiar(){
+const texto = document.getElementById("total").innerText.replace(/\D/g,'')
+navigator.clipboard.writeText(texto)
+}
+
+function resetar(){
+document.querySelectorAll("input").forEach(i=>i.value=0)
+document.getElementById("parceriaToggle").checked=false
+calcular()
+}
+
+</script>
+
+</body>
+</html>
